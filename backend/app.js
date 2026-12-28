@@ -8,6 +8,7 @@ import { env } from './config/env.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import authRoutes from './routes/authRoutes.js';
 
 const app = express();
 
@@ -29,7 +30,8 @@ app.get('/api/health', (req, res) => {
     });
 });
 
-// Сюда позже подключим роутеры: auth, masters, services, bookings, admin
+app.use('/api/auth', authRoutes);
+// Дальше подключим: masters, services, bookings, admin
 
 app.use(notFound);
 app.use(errorHandler);

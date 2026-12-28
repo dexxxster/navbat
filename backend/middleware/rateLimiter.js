@@ -8,3 +8,13 @@ export const apiLimiter = rateLimit({
     legacyHeaders: false,
     message: { message: 'Слишком много запросов, попробуйте позже' },
 });
+
+// Защита от подбора пароля: считаем только неудачные попытки входа и регистрации
+export const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 30,
+    skipSuccessfulRequests: true,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { message: 'Слишком много попыток, попробуйте через 15 минут' },
+});

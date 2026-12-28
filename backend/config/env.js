@@ -16,4 +16,6 @@ export const env = {
     MONGO_URL: process.env.MONGO_URL,
     ACCESS_SECRET: process.env.ACCESS_SECRET,
     CLIENT_URL: process.env.CLIENT_URL,
+    ADMIN_EMAIL: process.env.ADMIN_EMAIL,
+    ADMIN_PASSWORD: process.env.ADMIN_PASSWORD,
 };
