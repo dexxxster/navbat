@@ -12,6 +12,7 @@ router.get('/', masterController.catalog);
 router.get('/me', auth, checkRole('master'), masterController.getMine);
 router.put('/me', auth, checkRole('master'), masterController.saveMine);
 
+router.get('/:id/slots', masterController.slots);
 router.get('/:id', masterController.getOne);
 
 export default router;
