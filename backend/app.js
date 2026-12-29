@@ -11,6 +11,7 @@ import { errorHandler } from './middleware/errorHandler.js';
 import authRoutes from './routes/authRoutes.js';
 import masterRoutes from './routes/masterRoutes.js';
 import serviceRoutes from './routes/serviceRoutes.js';
+import bookingRoutes from './routes/bookingRoutes.js';
 
 const app = express();
 
@@ -35,7 +36,8 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/masters', masterRoutes);
 app.use('/api/services', serviceRoutes);
-// Дальше подключим: bookings, admin, telegram
+app.use('/api/bookings', bookingRoutes);
+// Дальше подключим: admin, telegram
 
 app.use(notFound);
 app.use(errorHandler);

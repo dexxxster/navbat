@@ -1,4 +1,5 @@
 import * as masterService from '../services/masterService.js';
+import * as slotService from '../services/slotService.js';
 
 function publicProfile(master) {
     if (!master) return null;
@@ -25,6 +26,17 @@ export async function catalog(req, res, next) {
 export async function getOne(req, res, next) {
     try {
         res.json({ master: await masterService.getMasterById(req.params.id) });
+    } catch (err) {
+        next(err);
+    }
+}
+
+// Свободное время мастера на день: GET /api/masters/:id/slots?serviceId=...&date=2026-12-30
+export async function slots(req, res, next) {
+    try {
+        const { serviceId, date } = req.query;
+        const free = await slotService.getSlotsForDate(req.params.id, serviceId, date);
+        res.json({ date, slots: free.map((s) => ({ time: s.time, startsAt: s.startsAt })) });
     } catch (err) {
         next(err);
     }
