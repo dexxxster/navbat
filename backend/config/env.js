@@ -18,4 +18,10 @@ export const env = {
     CLIENT_URL: process.env.CLIENT_URL,
     ADMIN_EMAIL: process.env.ADMIN_EMAIL,
     ADMIN_PASSWORD: process.env.ADMIN_PASSWORD,
+    // Telegram-бот необязателен: без BOT_TOKEN сайт работает, просто без уведомлений
+    BOT_TOKEN: process.env.BOT_TOKEN,
+    BOT_USERNAME: process.env.BOT_USERNAME,
+    TG_MODE: process.env.TG_MODE || 'polling',
+    WEBHOOK_SECRET: process.env.WEBHOOK_SECRET,
+    BACKEND_PUBLIC_URL: process.env.BACKEND_PUBLIC_URL,
 };
