@@ -4,6 +4,7 @@ import { httpError } from '../utils/httpError.js';
 import { getPaging } from '../utils/paging.js';
 import { isValidDate, toUtc, addDays, todayString } from '../utils/time.js';
 import { getFreeSlots, loadMasterAndService } from './slotService.js';
+import { notifyClientStatus, notifyMasterCancelled, notifyMasterNewBooking, notifyMasterRescheduled } from './telegramService.js';
 
 const ACTIVE_STATUSES = ['pending', 'confirmed'];
 
@@ -14,7 +15,7 @@ const MASTER_TRANSITIONS = {
 };
 
 // Данные мастера и клиента подтягиваем одним запросом (populate)
-function withDetails(query) {
+export function withDetails(query) {
     return query
         .populate({ path: 'master', select: 'category district address user', populate: { path: 'user', select: 'name' } })
         .populate('client', 'name');
@@ -74,7 +75,7 @@ export async function create(client, { masterId, serviceId, date, time, note }) 
     });
     await saveBooking(booking);
 
-    // Здесь позже: уведомление мастеру в Telegram
+    notifyMasterNewBooking(booking); // не ждём: уведомление не должно задерживать ответ
     return booking;
 }
 
@@ -124,7 +125,7 @@ export async function cancel(userId, bookingId) {
     booking.active = false; // время освобождается
     await booking.save();
 
-    // Здесь позже: уведомление мастеру в Telegram
+    notifyMasterCancelled(booking);
     return booking;
 }
 
@@ -147,7 +148,7 @@ export async function reschedule(userId, bookingId, { date, time }) {
     booking.reminder2Sent = false;
     await saveBooking(booking);
 
-    // Здесь позже: уведомление мастеру в Telegram
+    notifyMasterRescheduled(booking);
     return booking;
 }
 
@@ -172,6 +173,7 @@ export async function setStatus(userId, bookingId, newStatus) {
     if (status === 'cancelled') booking.active = false;
     await booking.save();
 
-    // Здесь позже: уведомление клиенту в Telegram
+    // Клиенту сообщаем о подтверждении и об отмене
+    if (status === 'confirmed' || status === 'cancelled') notifyClientStatus(booking);
     return booking;
 }

@@ -12,6 +12,8 @@ import authRoutes from './routes/authRoutes.js';
 import masterRoutes from './routes/masterRoutes.js';
 import serviceRoutes from './routes/serviceRoutes.js';
 import bookingRoutes from './routes/bookingRoutes.js';
+import telegramRoutes from './routes/telegramRoutes.js';
+import { webhook } from './controllers/telegramController.js';
 
 const app = express();
 
@@ -22,6 +24,10 @@ app.use(helmet());
 app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
+
+// Webhook бота подключаем ДО общего лимита запросов: его вызывает Telegram, а не пользователь
+app.post('/api/telegram/webhook', webhook);
+
 app.use('/api', apiLimiter);
 
 // Проверка работы (по ней же будем будить Render)
@@ -37,7 +43,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/masters', masterRoutes);
 app.use('/api/services', serviceRoutes);
 app.use('/api/bookings', bookingRoutes);
-// Дальше подключим: admin, telegram
+app.use('/api/telegram', telegramRoutes);
+// Дальше подключим: admin
 
 app.use(notFound);
 app.use(errorHandler);
